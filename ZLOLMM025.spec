@@ -1,12 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from PyInstaller.utils.hooks import collect_all
+
+openpyxl_datas, openpyxl_binaries, openpyxl_hiddenimports = collect_all('openpyxl')
+etxml_datas, etxml_binaries, etxml_hiddenimports = collect_all('et_xmlfile')
 
 a = Analysis(
     ['main.py'],
     pathex=[],
-    binaries=[],
-    datas=[],
-    hiddenimports=['win32com', 'win32com.client', 'openpyxl'],
+    binaries=[] + openpyxl_binaries + etxml_binaries,
+    datas=[] + openpyxl_datas + etxml_datas,
+    hiddenimports=[
+        'win32com',
+        'win32com.client',
+    ] + openpyxl_hiddenimports + etxml_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

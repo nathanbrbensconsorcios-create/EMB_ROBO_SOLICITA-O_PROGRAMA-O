@@ -8,7 +8,11 @@ from typing import Any
 
 import pandas as pd
 import win32com.client
-from openpyxl import load_workbook
+
+try:
+    from openpyxl import load_workbook  # type: ignore
+except Exception:  # pragma: no cover
+    load_workbook = None
 
 from config import EXCEL_PATH
 
@@ -71,6 +75,10 @@ class ExcelManager:
         Retorna:
             bool: True se salvo com sucesso, False após todas as tentativas.
         """
+        if load_workbook is None:
+            print("openpyxl indisponível; salvando STATUS via Excel COM.")
+            return self._salvar_via_com(data)
+
         for tentativa in range(1, 6):
             workbook = None
             try:
@@ -211,6 +219,9 @@ class ExcelManager:
         Retorna:
             str | None: Valor da célula, ou None em caso de erro.
         """
+        if load_workbook is None:
+            return None
+
         workbook = None
         try:
             workbook = load_workbook(self.arquivo_excel, data_only=True)
