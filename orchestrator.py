@@ -5,7 +5,7 @@
 import os
 import sys
 import time
-from typing import Any
+from typing import Any, Callable, Optional
 
 import pandas as pd
 from tkinter import messagebox
@@ -26,12 +26,13 @@ class Orchestrator:
         - Executar o fechamento final (ZLOBMM001) e retornar o resumo
 
     Parâmetros:
-        session : Objeto GuiSession ativo do SAP GUI Scripting.
+        session    : Objeto GuiSession ativo do SAP GUI Scripting.
+        excel_path : Caminho da planilha de controle. Padrão: config.EXCEL_PATH.
     """
 
-    def __init__(self, session: Any) -> None:
+    def __init__(self, session: Any, excel_path: str = EXCEL_PATH) -> None:
         self.session = session
-        self.excel   = ExcelManager(EXCEL_PATH)
+        self.excel   = ExcelManager(excel_path)
         self.tx      = TransactionHandler(session, self.excel)
 
     # =========================================================================
@@ -91,7 +92,10 @@ class Orchestrator:
     # FLUXO DE LOGIN
     # =========================================================================
 
-    def fazer_login(self) -> tuple[int, int, int]:
+    def fazer_login(
+        self,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+    ) -> tuple[int, int, int]:
         """
         Conclui o fluxo de login interativo do SAP e inicia o processamento.
 
@@ -99,6 +103,10 @@ class Orchestrator:
             1. Aguarda a tela de login carregar
             2. Confirma os popups iniciais de autenticação
             3. Delega o processamento das ordens a processar_ordens()
+
+        Parâmetros:
+            progress_callback: Callback opcional (atual, total) invocado a
+                                cada ordem processada, repassado a processar_ordens().
 
         Retorna:
             tuple(int, int, int): (total, sucesso, erros).
@@ -112,13 +120,16 @@ class Orchestrator:
             print(f"Erro no login: {sys.exc_info()[0]}")
 
         time.sleep(1)
-        return self.processar_ordens()
+        return self.processar_ordens(progress_callback)
 
     # =========================================================================
     # ORQUESTRADOR PRINCIPAL
     # =========================================================================
 
-    def processar_ordens(self) -> tuple[int, int, int]:
+    def processar_ordens(
+        self,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+    ) -> tuple[int, int, int]:
         """
         Lê a planilha e processa cada linha, roteando para a transação correta.
 
@@ -127,16 +138,23 @@ class Orchestrator:
             ├─ CARRO em CARRO_ZLOLMM027? → processar_zlolmm027  (roteamento direto)
             └─ Nenhum dos anteriores     → processar_fabricante
 
+        Parâmetros:
+            progress_callback: Callback opcional chamado como
+                                progress_callback(atual, total) logo após cada
+                                linha ser processada (sucesso ou erro), para
+                                permitir que a UI atualize uma barra de progresso.
+
         Retorna:
             tuple(int, int, int): (total, sucesso, erros) contados pela
                                   releitura do Excel ao final.
         """
-        if not os.path.exists(EXCEL_PATH):
-            messagebox.showerror("Erro", f"Arquivo não encontrado: {EXCEL_PATH}")
+        if not os.path.exists(self.excel.arquivo_excel):
+            messagebox.showerror("❌ Erro", f"Arquivo não encontrado: {self.excel.arquivo_excel}")
             return 0, 0, 0
 
         try:
             data = self.excel.ler_planilha()
+            total_ordens = len(data)
 
             print("\n" + "=" * 80)
             print("INICIANDO PROCESSAMENTO DE ORDENS")
@@ -185,6 +203,10 @@ class Orchestrator:
                     self.excel.atualizar_status(data, index, Status.ORDEM_NAO_SINC)
                     self.tx.reset_transacao()
                     continue
+                finally:
+                    # Reporta o progresso independentemente do resultado da linha.
+                    if progress_callback is not None:
+                        progress_callback(index + 1, total_ordens)
 
             print("\n" + "=" * 80)
             print("PROCESSAMENTO DE ORDENS FINALIZADO")
@@ -207,7 +229,7 @@ class Orchestrator:
             # Contagem final — relê o Excel já persistido
             # "SOLICITADA" cobre "ORDEM SOLICITADA!" e "ORDEM SOLICITADA VIA ZLOLMM027"
             # -----------------------------------------------------------------
-            data_final = pd.read_excel(EXCEL_PATH, sheet_name="DataBase").astype(str)
+            data_final = pd.read_excel(self.excel.arquivo_excel, sheet_name="DataBase").astype(str)
             total   = len(data_final)
             sucesso = int(data_final["STATUS"].str.contains("SOLICITADA", na=False).sum())
             erros   = total - sucesso

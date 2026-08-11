@@ -5,9 +5,10 @@
 # ---------------------------------------------------------------------------
 # Caminhos dos recursos
 # ---------------------------------------------------------------------------
-SAP_GUI_PATH: str    = r"C:\Program Files (x86)\SAP\FrontEnd\SAPgui\saplgpad.exe"
-EXCEL_PATH: str      = r"C:\base\ZLOLMM025.xlsx"
-TXT_EXPORT_PATH: str = r"C:\base\ZDPQPL126.txt"
+SAP_GUI_PATH: str          = r"C:\Program Files (x86)\SAP\FrontEnd\SAPgui\saplgpad.exe"
+EXCEL_PATH: str            = r"C:\base\ZLOLMM025.xlsx"
+TXT_EXPORT_PATH: str       = r"C:\base\ZDPQPL126.txt"
+GRUPOS_PICKING_PATH: str   = r"C:\base\grupos_picking.json"
 
 SAP_SERVER_NAME: str = "02- EBP - SAP Corp (FI/CO)"
 
@@ -128,8 +129,28 @@ CARRO_ZLOLMM027: dict[str, str] = {
     "KS6": "ZLOLMM027",
     "KS7": "ZLOLMM027",
     "KS8": "ZLOLMM027",
+    "KSA": "ZLOLMM027",
+    "KSB": "ZLOLMM027",
+    "KSC": "ZLOLMM027",
+    "KSD": "ZLOLMM027",
+    "KSE": "ZLOLMM027",
+    "KSF": "ZLOLMM027",
+    "KSG": "ZLOLMM027",
+    "KSH": "ZLOLMM027",
+    "KSI": "ZLOLMM027",
+    "KSJ": "ZLOLMM027",
+    "KSK": "ZLOLMM027",
+    "KSL": "ZLOLMM027",
+    "KSM": "ZLOLMM027",
+    "KSN": "ZLOLMM027",
+    "KSO": "ZLOLMM027",
+    "K2A": "ZLOLMM027",
+    "KBS": "ZLOLMM027",
     "KC2": "ZLOLMM027",
     "TCA": "ZLOLMM027",
+    "T1B": "ZLOLMM027",
+    "T1D": "ZLOLMM027",
+    "T1E": "ZLOLMM027",
     "KC5": "ZLOLMM027",
     "IAD": "ZLOLMM027",
     "IEB": "ZLOLMM027", 
